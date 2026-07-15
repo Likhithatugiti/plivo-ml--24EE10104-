@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Speedrun Submission Summary</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.55;
+      max-width: 920px;
+      margin: 36px auto;
+      padding: 0 20px;
+      color: #17202a;
+      background: #ffffff;
+    }
+    h1, h2 {
+      color: #102a43;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 16px 0 24px;
+    }
+    th, td {
+      border: 1px solid #c9d6df;
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th {
+      background: #edf4f7;
+    }
+    code {
+      background: #f3f5f7;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1>2,000 Step LLM Speedrun Summary</h1>
+
+  <h2>Final Result</h2>
+  <table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>Dev bits per byte</td><td>2.4615</td></tr>
+    <tr><td>Parameters</td><td>1,414,240</td></tr>
+    <tr><td>Optimizer steps</td><td>2,000</td></tr>
+    <tr><td>Tokenizer vocabulary</td><td>913</td></tr>
+    <tr><td>Training loss first to last</td><td>6.8461 to 2.3672</td></tr>
+  </table>
+
+  <h2>Architecture</h2>
+  <p>
+    The submitted model is a compact GPT-style transformer with 4 layers,
+    4 attention heads, 160-dimensional embeddings, a 192-token context window,
+    dropout 0.05, and tied input/output token embeddings. The final checkpoint
+    stays safely below the 2,000,000 parameter cap.
+  </p>
+
+  <h2>Tokenizer</h2>
+  <p>
+    The main change is a lossless character tokenizer trained only on
+    <code>train_corpus.txt</code>, with a 256-token UTF-8 byte fallback for
+    unseen characters. This is important because the corpus mixes English and
+    Hindi. A raw byte tokenizer spends about three tokens on many Devanagari
+    characters, while this tokenizer usually spends one token and preserves the
+    exact <code>decode(encode(text)) == text</code> requirement.
+  </p>
+
+  <h2>Training</h2>
+  <p>
+    Training uses CPU-only PyTorch, AdamW, betas (0.9, 0.95), weight decay 0.1,
+    100 warmup steps, cosine learning-rate decay, batch size 8, learning rate
+    8e-4, and gradient clipping at 1.0. These choices were made to stabilize the
+    small model under the hard 2,000-step budget.
+  </p>
+
+  <h2>Runlog Summary</h2>
+  <p>
+    The first observation was that the starter implementation was deliberately
+    conservative and used raw byte tokenization. The first attempted improvement
+    kept the official interface but added a trained character vocabulary and
+    better optimization. A heavier version was too slow on CPU, so the final
+    configuration reduced width and context while keeping the tokenizer and
+    optimizer improvements. The resulting checkpoint completed 2,000 steps and
+    scored 2.4615 bpb on the provided dev file.
+  </p>
+
+  <h2>Human vs Agent Work</h2>
+  <p>
+    The human supplied the assignment files, setup direction, and submission
+    goal. The coding agent implemented the tokenizer, model and training changes,
+    generated the documentation, checked the parameter cap, and evaluated the
+    final checkpoint.
+  </p>
+</body>
+</html>
